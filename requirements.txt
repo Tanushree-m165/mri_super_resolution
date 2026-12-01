@@ -1,0 +1,8 @@
+numpy
+opencv-python
+scikit-image
+nibabel
+matplotlib
+tqdm
+lpips
+flask

@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+data/*
+checkpoints/*
+!data/.gitkeep
+!checkpoints/.gitkeep
+*.pth
+*.pt
+.ipynb_checkpoints/
