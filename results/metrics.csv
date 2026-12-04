@@ -1,0 +1,3 @@
+method,psnr,ssim,lpips
+Bicubic,27.5282,0.9065,0.2024
+Proposed,28.2764,0.9193,0.0623
