@@ -1,11 +1,9 @@
 numpy
 opencv-python
 scikit-image
-nibabel
-matplotlib
+Pillow
 tqdm
 lpips
 flask
 torch
 torchvision
-datasets
