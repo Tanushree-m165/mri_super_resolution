@@ -1,4 +1,7 @@
 import argparse
+import random
+
+import numpy as np
 import torch
 from torch.utils.data import DataLoader
 from tqdm import tqdm
@@ -20,11 +23,19 @@ p.add_argument("--bs", type=int, default=16)
 p.add_argument("--lr", type=float, default=2e-4)
 p.add_argument("--init", default=None, help="checkpoint from previous stage")
 p.add_argument("--max_train", type=int, default=None, help="use fewer images (quick test)")
+p.add_argument("--seed", type=int, default=42, help="random seed for reproducibility")
 args = p.parse_args()
+
+# fix all random seeds so training runs are repeatable
+random.seed(args.seed)
+np.random.seed(args.seed)
+torch.manual_seed(args.seed)
+if torch.cuda.is_available():
+    torch.cuda.manual_seed_all(args.seed)
 
 scale = 4 if args.stage == 3 else 2
 dev = "cuda" if torch.cuda.is_available() else "cpu"
-print("device:", dev, "| stage:", args.stage, "| scale:", scale)
+print("device:", dev, "| stage:", args.stage, "| scale:", scale, "| seed:", args.seed)
 
 train_set = MRIDataset("data/train", train=True, scale=scale, end=args.max_train)
 val_set = MRIDataset("data/valid", train=False, scale=scale, end=500)
