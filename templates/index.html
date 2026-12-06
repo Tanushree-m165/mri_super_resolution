@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MRI Super Resolution</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            max-width: 850px;
+            margin: auto;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #243b64;
+        }
+
+        button {
+            background: #315da8;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .images {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .images img {
+            width: 300px;
+            max-width: 100%;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🧠 MRI Super Resolution</h1>
+        <p>Enhance MRI images using Deep Learning (4× Upscaling)</p>
+
+        <form method="POST" enctype="multipart/form-data">
+            <input type="file" name="image" accept="image/*" required>
+            <br><br>
+            <button type="submit">Enhance MRI</button>
+        </form>
+
+        {% if original and enhanced %}
+        <div class="images">
+            <div>
+                <h3>Original MRI</h3>
+                <img src="/{{ original }}">
+            </div>
+
+            <div>
+                <h3>Enhanced MRI (4×)</h3>
+                <img src="/{{ enhanced }}">
+            </div>
+        </div>
+        {% endif %}
+
+        <p><small>Academic research prototype — not for clinical diagnosis.</small></p>
+    </div>
+</body>
+</html>

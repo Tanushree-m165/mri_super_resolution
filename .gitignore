@@ -8,3 +8,8 @@ checkpoints/*
 *.pth
 *.pt
 .ipynb_checkpoints/
+# Uploaded and generated MRI images
+static/uploads/*
+static/results/*
+!static/uploads/.gitkeep
+!static/results/.gitkeep
