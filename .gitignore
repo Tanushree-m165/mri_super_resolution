@@ -8,8 +8,15 @@ checkpoints/*
 *.pth
 *.pt
 .ipynb_checkpoints/
+
 # Uploaded and generated MRI images
 static/uploads/*
 static/results/*
 !static/uploads/.gitkeep
 !static/results/.gitkeep
+
+# Local test files
+test_*.png
+comparison*.png
+make_lr.py
+compare.py
