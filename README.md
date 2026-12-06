@@ -59,7 +59,8 @@ python -m src.evaluate
 ```
 
 ## Run the web app
-Download the trained checkpoint (`stage3_best.pth`) from ADD_LINK_HERE and place it in `checkpoints/`. Then:
+Download the trained checkpoint (`stage3_best.pth`) from 
+https://github.com/Tanushree-m165/mri_super_resolution/releases/tag/v1.0 and place it in `checkpoints/`. Then:
 
 ```bash
 python app.py
