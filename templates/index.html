@@ -1,48 +1,341 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>MRI Super Resolution</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #eef2f7; text-align: center; padding: 30px; }
-        .container { background: white; padding: 30px; max-width: 1200px; margin: auto; border-radius: 12px; }
-        h1 { color: #243b64; }
-        button { background: #315da8; color: white; padding: 12px 25px; border: none; border-radius: 6px; cursor: pointer; }
-        .images { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 20px; }
-        .images img { width: 250px; height: 250px; object-fit: contain; background: black; border-radius: 8px; }
-        table { margin: 20px auto; border-collapse: collapse; }
-        td, th { border: 1px solid #ccc; padding: 8px 18px; }
-        .good { background: #d9f2d9; font-weight: bold; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRI Super-Resolution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A121D;
+  --panel: #101B2B;
+  --panel-2: #15243A;
+  --line: #223552;
+  --text: #E6EEF7;
+  --muted: #8CA1B8;
+  --accent: #3DD6E8;
+  --accent-2: #4F8CFF;
+  --good: #4ADE9A;
+  --mono: 'IBM Plex Mono', Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: 'Sora', 'Segoe UI', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  background:
+    radial-gradient(900px 420px at 15% -10%, rgba(79, 140, 255, 0.22), transparent 70%),
+    radial-gradient(700px 380px at 95% 0%, rgba(61, 214, 232, 0.14), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 48px),
+    var(--bg);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 48px 20px 72px; }
+
+/* header */
+h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; margin: 0 0 10px; letter-spacing: -0.02em; line-height: 1.1; }
+h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 14px; }
+.lede { color: var(--muted); max-width: 60ch; margin: 0 0 20px; }
+.facts { display: flex; gap: 10px; flex-wrap: wrap; }
+.fact {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--accent);
+  border: 1px solid rgba(61, 214, 232, 0.35);
+  background: rgba(61, 214, 232, 0.07);
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+/* panels */
+.panel {
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 24px;
+}
+
+/* upload */
+form { display: flex; gap: 14px; flex-wrap: wrap; }
+.drop {
+  position: relative;
+  flex: 1;
+  min-width: 260px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  border: 1.5px dashed rgba(61, 214, 232, 0.5);
+  border-radius: 12px;
+  background: rgba(61, 214, 232, 0.04);
+  cursor: pointer;
+  color: var(--accent);
+}
+.drop:hover { background: rgba(61, 214, 232, 0.09); }
+.drop:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.drop .txt { display: flex; flex-direction: column; color: var(--text); min-width: 0; }
+.drop strong { font-weight: 600; }
+.drop span { color: var(--muted); font-size: 0.85rem; word-break: break-all; }
+button.primary {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #07111B;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 34px;
+  min-height: 64px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button.primary:hover { filter: brightness(1.1); }
+button.primary:disabled { cursor: progress; filter: none; opacity: 0.85; }
+button.primary.loading::before {
+  content: ''; width: 14px; height: 14px; margin-right: 10px;
+  border: 2px solid rgba(7, 17, 27, 0.3); border-top-color: #07111B;
+  border-radius: 50%; animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+/* result layout */
+.grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 26px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+.modes { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.modes .label { color: var(--muted); font-size: 0.88rem; margin-right: 4px; }
+.chip {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 16px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.chip:hover { color: var(--text); border-color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #07111B; font-weight: 600; }
+
+/* scanner viewport */
+.viewer {
+  --pos: 50%;
+  position: relative;
+  aspect-ratio: 1;
+  background: #000;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  user-select: none;
+}
+.viewer:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.viewer img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+#top { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.c { position: absolute; width: 16px; height: 16px; border: 0 solid var(--accent); pointer-events: none; z-index: 3; }
+.c.tl { top: 8px; left: 8px; border-top-width: 2px; border-left-width: 2px; }
+.c.tr { top: 8px; right: 8px; border-top-width: 2px; border-right-width: 2px; }
+.c.bl { bottom: 8px; left: 8px; border-bottom-width: 2px; border-left-width: 2px; }
+.c.br { bottom: 8px; right: 8px; border-bottom-width: 2px; border-right-width: 2px; }
+.line {
+  position: absolute; top: 0; bottom: 0; left: var(--pos);
+  width: 2px; background: var(--accent); transform: translateX(-1px);
+  box-shadow: 0 0 12px 2px rgba(61, 214, 232, 0.7);
+  pointer-events: none; z-index: 2;
+}
+.knob {
+  position: absolute; top: 50%; left: 50%;
+  width: 38px; height: 38px; margin: -19px 0 0 -19px;
+  background: var(--bg); color: var(--accent);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600;
+  box-shadow: 0 0 14px rgba(61, 214, 232, 0.6);
+}
+#pos { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 4; }
+.tag {
+  position: absolute; top: 12px; z-index: 3;
+  font-family: var(--mono); font-size: 0.78rem;
+  background: rgba(6, 12, 20, 0.75); color: var(--text);
+  border: 1px solid var(--line);
+  padding: 3px 10px; border-radius: 4px;
+  pointer-events: none;
+}
+.tag.l { left: 34px; }
+.tag.r { right: 34px; }
+.viewer::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -20%; width: 16%; z-index: 5;
+  background: linear-gradient(90deg, transparent, rgba(61, 214, 232, 0.35), transparent);
+  pointer-events: none;
+  animation: sweep 1.2s ease-out 1 forwards;
+}
+@keyframes sweep { to { left: 110%; } }
+@media (prefers-reduced-motion: reduce) { .viewer::after { animation: none; display: none; } }
+.readout { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+
+/* metric cards */
+.stats { display: grid; gap: 14px; }
+.stat { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: rgba(6, 12, 20, 0.35); }
+.stat-name { color: var(--muted); font-size: 0.88rem; }
+.stat-val { font-family: var(--mono); font-size: 2.2rem; font-weight: 500; line-height: 1.15; margin: 2px 0 8px; }
+.stat-row { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
+.gain { color: var(--good); background: rgba(74, 222, 154, 0.12); padding: 2px 10px; border-radius: 999px; font-weight: 500; }
+.note { color: var(--muted); font-size: 0.85rem; margin: 14px 0 0; }
+
+/* thumbnails */
+.thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+@media (max-width: 640px) { .thumbs { grid-template-columns: repeat(2, 1fr); } }
+.thumbs figure { margin: 0; }
+.thumbs a { display: block; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #000; aspect-ratio: 1; }
+.thumbs a:hover { border-color: var(--accent); }
+.thumbs img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.thumbs figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+</style>
 </head>
 <body>
-<div class="container">
-    <h1>🧠 MRI Super Resolution</h1>
-    <p>Enhance MRI images using Deep Learning (4× Upscaling)</p>
+<div class="wrap">
 
-    <form method="POST" enctype="multipart/form-data">
-        <input type="file" name="image" accept="image/*" required>
-        <br><br>
-        <button type="submit">Enhance MRI</button>
+  <h1>MRI Super-Resolution</h1>
+  <p class="lede">Upload a brain MRI slice. The app shrinks it 4×, rebuilds it with our model, and compares the result with the original.</p>
+  <div class="facts">
+    <span class="fact">4× upscaling</span>
+    <span class="fact">931K parameters</span>
+    <span class="fact">3.75 MB model</span>
+  </div>
+
+  <div class="panel">
+    <form id="f" method="POST" enctype="multipart/form-data">
+      <label class="drop">
+        <input id="file" type="file" name="image" accept="image/*" required>
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <div class="txt">
+          <strong>Choose an MRI image</strong>
+          <span id="fname">PNG or JPEG, any size</span>
+        </div>
+      </label>
+      <button id="go" class="primary" type="submit">Enhance image</button>
     </form>
+  </div>
 
-    {% if d %}
-    <div class="images">
-        <div><h3>Input ({{ d.size_in }})</h3>
-            <a href="/{{ d.input }}" target="_blank"><img src="/{{ d.input }}" style="image-rendering: pixelated;"></a></div>
-        <div><h3>Bicubic 4×</h3>
-            <a href="/{{ d.bicubic }}" target="_blank"><img src="/{{ d.bicubic }}"></a></div>
-        <div><h3>Enhanced 4× ({{ d.size_out }})</h3>
-            <a href="/{{ d.enhanced }}" target="_blank"><img src="/{{ d.enhanced }}"></a></div>
-        <div><h3>Original (truth)</h3>
-            <a href="/{{ d.original }}" target="_blank"><img src="/{{ d.original }}"></a></div>
+  {% if d %}
+  <div class="panel">
+    <div class="grid">
+
+      <div>
+        <div class="modes">
+          <span class="label">Compare with</span>
+          <button type="button" class="chip" aria-pressed="true" data-src="/{{ d.bicubic }}" data-label="Bicubic 4×">Bicubic</button>
+          <button type="button" class="chip" aria-pressed="false" data-src="/{{ d.original }}" data-label="Original">Original</button>
+        </div>
+
+        <div class="viewer" id="viewer">
+          <img id="base" src="/{{ d.bicubic }}" alt="Comparison image">
+          <img id="top" src="/{{ d.enhanced }}" alt="Enhanced image">
+          <span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+          <span class="tag l">Enhanced 4×</span>
+          <span class="tag r" id="tagR">Bicubic 4×</span>
+          <div class="line"><div class="knob">↔</div></div>
+          <input id="pos" type="range" min="0" max="100" value="50" aria-label="Comparison slider">
+        </div>
+        <div class="readout">
+          <span>Drag to compare</span>
+          <span>{{ d.size_in }} to {{ d.size_out }}</span>
+        </div>
+      </div>
+
+      <div>
+        <h2>Accuracy against the original</h2>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-name">PSNR (dB)</div>
+            <div class="stat-val">{{ d.sr_psnr }}</div>
+            <div class="stat-row">
+              <span>Bicubic {{ d.bic_psnr }}</span>
+              <span class="gain">{{ '%+.2f'|format(d.sr_psnr - d.bic_psnr) }}</span>
+            </div>
+          </div>
+          <div class="stat">
+            <div class="stat-name">SSIM</div>
+            <div class="stat-val">{{ d.sr_ssim }}</div>
+            <div class="stat-row">
+              <span>Bicubic {{ d.bic_ssim }}</span>
+              <span class="gain">{{ '%+.4f'|format(d.sr_ssim - d.bic_ssim) }}</span>
+            </div>
+          </div>
+        </div>
+        <p class="note">Higher is better for both metrics.</p>
+      </div>
+
     </div>
+  </div>
 
-    <table>
-        <tr><th>Method</th><th>PSNR (dB)</th><th>SSIM</th></tr>
-        <tr><td>Bicubic 4×</td><td>{{ d.bic_psnr }}</td><td>{{ d.bic_ssim }}</td></tr>
-        <tr class="good"><td>Enhanced 4× (ours)</td><td>{{ d.sr_psnr }}</td><td>{{ d.sr_ssim }}</td></tr>
-    </table>
-    {% endif %}
+  <div class="panel">
+    <h2>All images</h2>
+    <div class="thumbs">
+      <figure>
+        <a href="/{{ d.input }}" target="_blank"><img src="/{{ d.input }}" style="image-rendering: pixelated;" alt="Input"></a>
+        <figcaption>Input ({{ d.size_in }})</figcaption>
+      </figure>
+      <figure>
+        <a href="/{{ d.bicubic }}" target="_blank"><img src="/{{ d.bicubic }}" alt="Bicubic"></a>
+        <figcaption>Bicubic 4× ({{ d.size_out }})</figcaption>
+      </figure>
+      <figure>
+        <a href="/{{ d.enhanced }}" target="_blank"><img src="/{{ d.enhanced }}" alt="Enhanced"></a>
+        <figcaption>Enhanced 4× ({{ d.size_out }})</figcaption>
+      </figure>
+      <figure>
+        <a href="/{{ d.original }}" target="_blank"><img src="/{{ d.original }}" alt="Original"></a>
+        <figcaption>Original</figcaption>
+      </figure>
+    </div>
+    <p class="note">Click an image to open it full size.</p>
+  </div>
+  {% endif %}
+
 </div>
+
+<script>
+const form = document.getElementById('f');
+const file = document.getElementById('file');
+const fname = document.getElementById('fname');
+const btn = document.getElementById('go');
+
+file.addEventListener('change', () => {
+  fname.textContent = file.files[0] ? file.files[0].name : 'PNG or JPEG, any size';
+});
+form.addEventListener('submit', () => {
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.textContent = 'Enhancing…';
+});
+
+const viewer = document.getElementById('viewer');
+if (viewer) {
+  const range = document.getElementById('pos');
+  const base = document.getElementById('base');
+  const tagR = document.getElementById('tagR');
+  const setPos = () => viewer.style.setProperty('--pos', range.value + '%');
+  range.addEventListener('input', setPos);
+  setPos();
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
+      chip.setAttribute('aria-pressed', 'true');
+      base.src = chip.dataset.src;
+      tagR.textContent = chip.dataset.label;
+    });
+  });
+}
+</script>
 </body>
 </html>
