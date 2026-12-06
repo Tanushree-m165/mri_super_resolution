@@ -1,79 +1,48 @@
-
 <!DOCTYPE html>
 <html>
 <head>
     <title>MRI Super Resolution</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #eef2f7;
-            text-align: center;
-            padding: 40px;
-        }
-
-        .container {
-            background: white;
-            padding: 30px;
-            max-width: 850px;
-            margin: auto;
-            border-radius: 12px;
-        }
-
-        h1 {
-            color: #243b64;
-        }
-
-        button {
-            background: #315da8;
-            color: white;
-            padding: 12px 25px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        .images {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            flex-wrap: wrap;
-            margin-top: 25px;
-        }
-
-        .images img {
-            width: 300px;
-            max-width: 100%;
-            border-radius: 8px;
-        }
+        body { font-family: Arial, sans-serif; background: #eef2f7; text-align: center; padding: 30px; }
+        .container { background: white; padding: 30px; max-width: 1200px; margin: auto; border-radius: 12px; }
+        h1 { color: #243b64; }
+        button { background: #315da8; color: white; padding: 12px 25px; border: none; border-radius: 6px; cursor: pointer; }
+        .images { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 20px; }
+        .images img { width: 250px; height: 250px; object-fit: contain; background: black; border-radius: 8px; }
+        table { margin: 20px auto; border-collapse: collapse; }
+        td, th { border: 1px solid #ccc; padding: 8px 18px; }
+        .good { background: #d9f2d9; font-weight: bold; }
     </style>
 </head>
-
 <body>
-    <div class="container">
-        <h1>🧠 MRI Super Resolution</h1>
-        <p>Enhance MRI images using Deep Learning (4× Upscaling)</p>
+<div class="container">
+    <h1>🧠 MRI Super Resolution</h1>
+    <p>Enhance MRI images using Deep Learning (4× Upscaling)</p>
 
-        <form method="POST" enctype="multipart/form-data">
-            <input type="file" name="image" accept="image/*" required>
-            <br><br>
-            <button type="submit">Enhance MRI</button>
-        </form>
+    <form method="POST" enctype="multipart/form-data">
+        <input type="file" name="image" accept="image/*" required>
+        <br><br>
+        <button type="submit">Enhance MRI</button>
+    </form>
 
-        {% if original and enhanced %}
-        <div class="images">
-            <div>
-                <h3>Original MRI</h3>
-                <img src="/{{ original }}">
-            </div>
-
-            <div>
-                <h3>Enhanced MRI (4×)</h3>
-                <img src="/{{ enhanced }}">
-            </div>
-        </div>
-        {% endif %}
-
-        <p><small>Academic research prototype — not for clinical diagnosis.</small></p>
+    {% if d %}
+    <div class="images">
+        <div><h3>Input ({{ d.size_in }})</h3>
+            <a href="/{{ d.input }}" target="_blank"><img src="/{{ d.input }}" style="image-rendering: pixelated;"></a></div>
+        <div><h3>Bicubic 4×</h3>
+            <a href="/{{ d.bicubic }}" target="_blank"><img src="/{{ d.bicubic }}"></a></div>
+        <div><h3>Enhanced 4× ({{ d.size_out }})</h3>
+            <a href="/{{ d.enhanced }}" target="_blank"><img src="/{{ d.enhanced }}"></a></div>
+        <div><h3>Original (truth)</h3>
+            <a href="/{{ d.original }}" target="_blank"><img src="/{{ d.original }}"></a></div>
     </div>
+
+    <table>
+        <tr><th>Method</th><th>PSNR (dB)</th><th>SSIM</th></tr>
+        <tr><td>Bicubic 4×</td><td>{{ d.bic_psnr }}</td><td>{{ d.bic_ssim }}</td></tr>
+        <tr class="good"><td>Enhanced 4× (ours)</td><td>{{ d.sr_psnr }}</td><td>{{ d.sr_ssim }}</td></tr>
+    </table>
+    {% endif %}
+</div>
 </body>
 </html>
