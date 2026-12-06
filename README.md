@@ -1,7 +1,7 @@
 # Efficient 4x Brain MRI Super-Resolution
 Multi-Domain Loss + Progressive Transfer Learning
 
-A lightweight CNN that upscales low-resolution brain MRI slices by 4x, with a Flask web app for trying it out.
+A lightweight CNN that upscales low-resolution brain MRI slices by 4x with a Flask web app for trying it out.
 
 ## Highlights
 - Head-Body-Tail CNN with Residual Attention Blocks and PixelShuffle upsampling
@@ -9,7 +9,7 @@ A lightweight CNN that upscales low-resolution brain MRI slices by 4x, with a Fl
 - Multi-domain loss: L1, VGG perceptual, Sobel edge, Fourier, LPIPS
 - Dataset: IXI2D brain MRI slices (200x200, grayscale)
 
-## Results (4x, test set of 300 images)
+## Results (4x test set of 300 images)
 
 | Method | PSNR (dB) | SSIM | LPIPS (lower is better) |
 |---|---|---|---|
